@@ -1,7 +1,22 @@
 from django.contrib import admin
-from .models import Patient, TestCategory, LabTest, LabOrder, LabOrderDetail
+from .models import (
+    Branch,
+    Patient,
+    TestCategory,
+    LabTest,
+    LabOrder,
+    LabOrderDetail
+)
 
 
+# 🏢 SUCURSALES
+@admin.register(Branch)
+class BranchAdmin(admin.ModelAdmin):
+    list_display = ("name",)
+    search_fields = ("name",)
+
+
+# 👤 PACIENTES
 @admin.register(Patient)
 class PatientAdmin(admin.ModelAdmin):
     list_display = ("first_name", "last_name", "phone", "gender", "created_at")
@@ -10,12 +25,14 @@ class PatientAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
 
 
+# 🧪 CATEGORÍAS
 @admin.register(TestCategory)
 class TestCategoryAdmin(admin.ModelAdmin):
     list_display = ("name",)
     search_fields = ("name",)
 
 
+# 🧫 PRUEBAS
 @admin.register(LabTest)
 class LabTestAdmin(admin.ModelAdmin):
     list_display = ("name", "category", "price")
@@ -23,6 +40,7 @@ class LabTestAdmin(admin.ModelAdmin):
     search_fields = ("name",)
 
 
+# 📄 ORDENES
 class LabOrderDetailInline(admin.TabularInline):
     model = LabOrderDetail
     extra = 1
@@ -30,15 +48,15 @@ class LabOrderDetailInline(admin.TabularInline):
 
 @admin.register(LabOrder)
 class LabOrderAdmin(admin.ModelAdmin):
-    list_display = ("id", "patient", "status", "created_at")
-    list_filter = ("status", "created_at")
+    list_display = ("id", "patient", "branch", "status", "created_at")
+    list_filter = ("status", "branch", "created_at")
     search_fields = ("patient__first_name", "patient__last_name")
     inlines = [LabOrderDetailInline]
     ordering = ("-created_at",)
 
 
+# 🧾 DETALLES
 @admin.register(LabOrderDetail)
 class LabOrderDetailAdmin(admin.ModelAdmin):
     list_display = ("order", "test", "result")
     search_fields = ("test__name",)
-    
