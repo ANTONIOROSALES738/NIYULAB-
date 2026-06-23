@@ -2,39 +2,33 @@ from django.http import HttpResponseForbidden
 from functools import wraps
 
 
-# ==============================
-# 🔐 VERIFICACIÓN BASE
-# ==============================
-
+# =========================
+# 🔐 VERIFICACIÓN DE ROLES
+# =========================
 def user_in_group(user, group_name):
-    return user.groups.filter(name=group_name).exists()
+    return user.is_authenticated and user.groups.filter(name=group_name).exists()
 
-
-# ==============================
-# 👥 ROLES DEL SISTEMA
-# ==============================
 
 def is_admin(user):
-    return user_in_group(user, "Administrador")
+    return user_in_group(user, "ADMIN")
 
 
 def is_reception(user):
-    return user_in_group(user, "Recepción")
+    return user_in_group(user, "RECEPCION")
 
 
 def is_lab(user):
-    return user_in_group(user, "Laboratorio")
+    return user_in_group(user, "TECNICO")
 
 
-# ==============================
-# 🚪 DECORADORES DE ACCESO
-# ==============================
-
+# =========================
+# 🚫 DECORADORES
+# =========================
 def admin_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if not is_admin(request.user):
-            return HttpResponseForbidden("Acceso solo para administradores")
+            return HttpResponseForbidden("Acceso denegado: ADMIN requerido")
         return view_func(request, *args, **kwargs)
     return wrapper
 
@@ -42,8 +36,8 @@ def admin_required(view_func):
 def reception_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
-        if not (is_reception(request.user) or is_admin(request.user)):
-            return HttpResponseForbidden("Acceso solo para recepción")
+        if not is_reception(request.user):
+            return HttpResponseForbidden("Acceso denegado: RECEPCION requerida")
         return view_func(request, *args, **kwargs)
     return wrapper
 
@@ -51,23 +45,8 @@ def reception_required(view_func):
 def lab_required(view_func):
     @wraps(view_func)
     def wrapper(request, *args, **kwargs):
-        if not (is_lab(request.user) or is_admin(request.user)):
-            return HttpResponseForbidden("Acceso solo para laboratorio")
+        if not is_lab(request.user):
+            return HttpResponseForbidden("Acceso denegado: TECNICO requerido")
         return view_func(request, *args, **kwargs)
     return wrapper
-
-
-# ==============================
-# 🔁 REDIRECCIÓN POR ROL
-# ==============================
-
-def get_dashboard_redirect(user):
-    if is_admin(user):
-        return "/admin/"
-    elif is_reception(user):
-        return "/recepcion/"
-    elif is_lab(user):
-        return "/laboratorio/"
-    else:
-        return "/admin/"
-        
+    
