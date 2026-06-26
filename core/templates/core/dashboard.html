@@ -2,12 +2,9 @@
 <html>
 <head>
     <title>NIYULAB Dashboard</title>
+
     <style>
-        body {
-            font-family: Arial;
-            background: #f5f5f5;
-            margin: 0;
-        }
+        body { font-family: Arial; background: #f5f5f5; margin: 0; }
 
         .header {
             background: #1e3a8a;
@@ -28,11 +25,10 @@
             padding: 20px;
             border-radius: 10px;
             text-align: center;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
         }
 
         .number {
-            font-size: 30px;
+            font-size: 28px;
             font-weight: bold;
             color: #1e3a8a;
         }
@@ -42,31 +38,63 @@
 <body>
 
 <div class="header">
-    <h1>NIYULAB - Dashboard</h1>
+    <h1>NIYULAB Dashboard</h1>
 </div>
+
+<!-- 🧪 DEBUG (puedes quitarlo después) -->
+<p>SUPERUSER: {{ is_superuser }}</p>
+<p>ADMIN: {{ is_admin }}</p>
+<p>RECEPTION: {{ is_reception }}</p>
+<p>LAB: {{ is_lab }}</p>
 
 <div class="container">
 
+    <!-- 👤 PACIENTES -->
+    {% if is_superuser or is_admin or is_reception %}
     <div class="card">
         <h3>Pacientes</h3>
         <div class="number">{{ patients_count }}</div>
     </div>
+    {% endif %}
 
+    <!-- 📄 ÓRDENES (TODOS) -->
     <div class="card">
         <h3>Órdenes</h3>
         <div class="number">{{ orders_count }}</div>
     </div>
 
+    <!-- 🧫 PRUEBAS -->
+    {% if is_superuser or is_admin %}
     <div class="card">
         <h3>Pruebas</h3>
         <div class="number">{{ tests_count }}</div>
     </div>
+    {% endif %}
 
+    <!-- 🏢 SUCURSALES -->
+    {% if is_superuser or is_admin %}
     <div class="card">
         <h3>Sucursales</h3>
         <div class="number">{{ branches_count }}</div>
     </div>
-
+    {% endif %}
+    
+        <h1>NIYULAB Dashboard</h1>
+    
+        <p>
+            Bienvenido:
+            <strong>{{ request.user.username }}</strong>
+        </p>
+    
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                Cerrar sesión
+                
+            </button>
+        </form>
+    
+    
 </div>
 
 </body>

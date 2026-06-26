@@ -16,8 +16,19 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from core.views import dashboard
+from django.contrib.auth import views as auth_views
+from core.views import dashboard, login_view
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-path('', dashboard, name='dashboard'),
+
+    # 🔐 LOGIN PERSONALIZADO (el tuyo con roles)
+    path('login/', login_view, name='login'),
+
+    # 🔓 LOGOUT
+    path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+
+    # 📊 DASHBOARD
+    path('', dashboard, name='dashboard'),
 ]
+
